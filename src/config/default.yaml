@@ -1,0 +1,46 @@
+project:
+  name: DeviceHealthAI
+  random_seed: 42
+paths:
+  raw_data: data/telemetry.parquet
+  cleaned_data: artifacts/cleaned.parquet
+  features_data: artifacts/features.parquet
+  model_path: artifacts/model_bundle.pkl
+  predictions_path: artifacts/predictions.parquet
+  metrics_path: reports/metrics.csv
+  report_path: reports/model_report.md
+  eda_dir: reports/eda
+data:
+  frequency_seconds: 5
+  timestamp_col: timestamp
+  device_col: device_id
+  target_prefix: target_
+  duplicate_subset:
+    - device_id
+    - timestamp
+cleaning:
+  outlier_method: iqr
+  outlier_iqr_multiplier: 3.0
+features:
+  lag_steps: [1, 2, 6, 12, 60, 180, 720]
+  rolling_windows: [12, 60, 180]
+  fourier_orders:
+    daily: 3
+    weekly: 2
+forecast:
+  horizon_steps: 2160
+  fold_count: 3
+  min_history_steps: 3000
+model:
+  baseline_ma_window: 60
+  lightgbm:
+    n_estimators: 200
+    learning_rate: 0.05
+    num_leaves: 63
+    subsample: 0.9
+    colsample_bytree: 0.9
+    reg_alpha: 0.0
+    reg_lambda: 1.0
+    random_state: 42
+runtime:
+  n_jobs: -1
